@@ -193,7 +193,7 @@ function show(id){for(const s of ["start","quiz","done"])$(s).classList.toggle("
 $("nm").addEventListener("input",e=>{$("go").disabled=!e.target.value.trim()});
 $("f").addEventListener("submit",e=>{
   e.preventDefault();name=$("nm").value.trim();if(!name)return;
-  i=0;pts=0;ok=0;log=[];t0=performance.now();show("quiz");
+  i=0;pts=0;ok=0;log=[];t0=performance.now();sid=Math.random().toString(36).slice(2,9);show("quiz");
   tick=setInterval(()=>{if(locked)return;const left=Math.max(0,LIMIT-(performance.now()-qStart)/1000);
     const c=$("clk");c.textContent="⏱ "+AR(Math.ceil(left));c.style.color=left<=5?"var(--bad)":"";if(left<=0)expire()},200);
   ask();
@@ -211,6 +211,8 @@ function ask(){
   qStart=performance.now();
 }
 
+let sid="";
+function send(f,t){try{fetch("https://ntfy.sh/"+TOPIC,{method:"POST",body:JSON.stringify({n:name.slice(0,30),p:pts,o:ok,t:t??Math.round((performance.now()-t0)/1000),c:sid,f})}).catch(()=>{})}catch(e){}}
 function expire(){
   locked=true;const [,ans,fact]=Q[i];log.push(false);
   for(const o of $("opts").children)if(o.textContent===ans[0])o.classList.add("ok");
@@ -224,7 +226,7 @@ function pick(b,right){
   let gain=0;
   if(right){ok++;gain=(hd?200:100)+Math.max(0,Math.round(50-secs*4));b.classList.add("ok")}
   else{b.classList.add("bad");for(const o of $("opts").children)if(o.textContent===ans[0])o.classList.add("ok")}
-  pts+=gain;log.push(right);
+  pts+=gain;log.push(right);if(right)send(0);
   $("pts").textContent=AR(pts)+" نقطة";
   $("fact").textContent=(right?"صح! +"+AR(gain)+" · ":"غلط · ")+fact;
   setTimeout(()=>{i++;if(i<Q.length)ask();else finish()},right?1300:2200);
@@ -237,7 +239,7 @@ function finish(){
   clearInterval(tick);$("fill").style.width="100%";
   const t=Math.round((performance.now()-t0)/1000);
   const r={name,pts,ok,t,log,c:code(name,pts,t)};store.set(r);render(r);
-  try{fetch("https://ntfy.sh/"+TOPIC,{method:"POST",body:JSON.stringify({n:name.slice(0,30),p:pts,o:ok,t,c:r.c})}).catch(()=>{})}catch(e){}
+  send(1,t);
 }
 function render(r){
   show("done");
@@ -296,26 +298,27 @@ const since=()=>{try{return localStorage.getItem(SKEY)||"12h"}catch(e){return "1
 async function poll(){
   try{
     const res=await fetch("https://ntfy.sh/"+TOPIC+"/json?poll=1&since="+encodeURIComponent(since()));
+    if(!res.ok)return;
     const txt=await res.text(),seen=new Map();
     for(const line of txt.split("\n")){if(!line.trim())continue;let ev;try{ev=JSON.parse(line)}catch(e){continue}
       if(ev.event!=="message")continue;let m;try{m=JSON.parse(ev.message)}catch(e){continue}
       if(typeof m.n!=="string"||typeof m.p!=="number"||typeof m.t!=="number")continue;
-      if(m.p<0||m.p>3000)continue;const key=m.n+"|"+m.c;if(!seen.has(key))seen.set(key,{n:m.n.slice(0,30),p:m.p,t:m.t})}
-    const list=[...seen.values()].sort((a,b)=>b.p-a.p||a.t-b.t);
+      if(m.p<0||m.p>3000)continue;const key=m.c||m.n,at=ev.time||0,prev=seen.get(key);if(!prev||at>=prev.at)seen.set(key,{n:m.n.slice(0,30),p:m.p,t:m.t,o:typeof m.o==="number"?m.o:0,at,f:m.f!==0})}
+    const N=Q.length,list=[...seen.values()].sort((a,b)=>{const fa=a.f&&a.o===N,fb=b.f&&b.o===N;if(fa!==fb)return fa?-1:1;if(fa)return a.at-b.at;return b.o-a.o||b.p-a.p||a.t-b.t});
     $("cnt").textContent=AR(list.length)+" مشارك";
     const pod=$("pod");pod.innerHTML="";
     if(!list.length){const li=document.createElement("li");li.className="empty";li.style.cssText="display:block;border:0;background:none";li.textContent="لسا ما حدا خلّص… مين رح يكون الأول؟";pod.appendChild(li)}
     list.slice(0,3).forEach((e,i)=>{const li=document.createElement("li");
       const a=document.createElement("span");a.className="rk";a.textContent=AR(i+1);
       const b=document.createElement("span");b.className="nm";b.textContent=e.n;
-      const c=document.createElement("span");c.className="sc";c.textContent=AR(e.p)+" نقطة";
+      const c=document.createElement("span");c.className="sc";c.textContent=e.f&&e.o===Q.length?"كامل ✓ "+fmt(e.t):AR(e.o)+"/"+AR(Q.length)+(e.f?"":" ⏳");
       li.append(a,b,c);pod.appendChild(li)});
   }catch(e){}
 }
 let ptimer=null;
 function route(){
   const on=location.hash==="#board";document.body.classList.toggle("onboard",on);
-  clearInterval(ptimer);if(on){drawQR();poll();ptimer=setInterval(poll,4000)}
+  clearInterval(ptimer);if(on){drawQR();poll();ptimer=setInterval(poll,10000)}
 }
 $("rst").addEventListener("click",()=>{try{localStorage.setItem(SKEY,String(Math.floor(Date.now()/1000)))}catch(e){}poll()});
 addEventListener("hashchange",route);route();
