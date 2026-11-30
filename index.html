@@ -296,27 +296,26 @@ const since=()=>{try{return localStorage.getItem(SKEY)||"12h"}catch(e){return "1
 async function poll(){
   try{
     const res=await fetch("https://ntfy.sh/"+TOPIC+"/json?poll=1&since="+encodeURIComponent(since()));
-    if(!res.ok)return;
     const txt=await res.text(),seen=new Map();
     for(const line of txt.split("\n")){if(!line.trim())continue;let ev;try{ev=JSON.parse(line)}catch(e){continue}
       if(ev.event!=="message")continue;let m;try{m=JSON.parse(ev.message)}catch(e){continue}
       if(typeof m.n!=="string"||typeof m.p!=="number"||typeof m.t!=="number")continue;
-      if(m.p<0||m.p>3000)continue;const key=m.n+"|"+m.c;if(!seen.has(key))seen.set(key,{n:m.n.slice(0,30),p:m.p,t:m.t,o:typeof m.o==="number"?m.o:0,at:ev.time||0})}
-    const N=Q.length,list=[...seen.values()].sort((a,b)=>{const fa=a.o===N,fb=b.o===N;if(fa!==fb)return fa?-1:1;if(fa)return a.at-b.at;return b.o-a.o||b.p-a.p||a.t-b.t});
+      if(m.p<0||m.p>3000)continue;const key=m.n+"|"+m.c;if(!seen.has(key))seen.set(key,{n:m.n.slice(0,30),p:m.p,t:m.t})}
+    const list=[...seen.values()].sort((a,b)=>b.p-a.p||a.t-b.t);
     $("cnt").textContent=AR(list.length)+" مشارك";
     const pod=$("pod");pod.innerHTML="";
     if(!list.length){const li=document.createElement("li");li.className="empty";li.style.cssText="display:block;border:0;background:none";li.textContent="لسا ما حدا خلّص… مين رح يكون الأول؟";pod.appendChild(li)}
     list.slice(0,3).forEach((e,i)=>{const li=document.createElement("li");
       const a=document.createElement("span");a.className="rk";a.textContent=AR(i+1);
       const b=document.createElement("span");b.className="nm";b.textContent=e.n;
-      const c=document.createElement("span");c.className="sc";c.textContent=e.o===Q.length?"كامل ✓ "+fmt(e.t):AR(e.o)+"/"+AR(Q.length);
+      const c=document.createElement("span");c.className="sc";c.textContent=AR(e.p)+" نقطة";
       li.append(a,b,c);pod.appendChild(li)});
   }catch(e){}
 }
 let ptimer=null;
 function route(){
   const on=location.hash==="#board";document.body.classList.toggle("onboard",on);
-  clearInterval(ptimer);if(on){drawQR();poll();ptimer=setInterval(poll,15000)}
+  clearInterval(ptimer);if(on){drawQR();poll();ptimer=setInterval(poll,4000)}
 }
 $("rst").addEventListener("click",()=>{try{localStorage.setItem(SKEY,String(Math.floor(Date.now()/1000)))}catch(e){}poll()});
 addEventListener("hashchange",route);route();
