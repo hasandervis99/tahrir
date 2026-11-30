@@ -294,12 +294,13 @@ function drawQR(){
   M.forEach((row,r)=>row.forEach((v,c)=>{if(v)g.fillRect(c+q,r+q,1,1)}));
 }
 const SKEY="tahrir-board-since";
+const BOARD=new Map();
 const since=()=>{try{return localStorage.getItem(SKEY)||"12h"}catch(e){return "12h"}};
 async function poll(){
   try{
     const res=await fetch("https://ntfy.sh/"+TOPIC+"/json?poll=1&since="+encodeURIComponent(since()));
     if(!res.ok)return;
-    const txt=await res.text(),seen=new Map();
+    const txt=await res.text(),seen=BOARD;
     for(const line of txt.split("\n")){if(!line.trim())continue;let ev;try{ev=JSON.parse(line)}catch(e){continue}
       if(ev.event!=="message")continue;let m;try{m=JSON.parse(ev.message)}catch(e){continue}
       if(typeof m.n!=="string"||typeof m.p!=="number"||typeof m.t!=="number")continue;
@@ -320,7 +321,7 @@ function route(){
   const on=location.hash==="#board";document.body.classList.toggle("onboard",on);
   clearInterval(ptimer);if(on){drawQR();poll();ptimer=setInterval(poll,10000)}
 }
-$("rst").addEventListener("click",()=>{try{localStorage.setItem(SKEY,String(Math.floor(Date.now()/1000)))}catch(e){}poll()});
+$("rst").addEventListener("click",()=>{BOARD.clear();try{localStorage.setItem(SKEY,String(Math.floor(Date.now()/1000)))}catch(e){}poll()});
 addEventListener("hashchange",route);route();
 }
 </script>
