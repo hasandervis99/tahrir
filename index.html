@@ -107,6 +107,7 @@ body.onboard{overflow:hidden}body.onboard .board{display:grid}body.onboard main{
   <ul class="rules">
     <li>١٧ سؤال عن الثورة السورية من أول مظاهرة لحد التحرير، وآخر ٥ أصعب.</li>
     <li>كل جواب صحيح بـ ١٠٠ نقطة والصعب بـ ٢٠٠، وكل ما جاوبت أسرع بتاخد مكافأة لحد ٥٠ نقطة.</li>
+    <li>عندك ٢٠ ثانية لكل سؤال، وإذا خلص الوقت بينحسب غلط.</li>
     <li>الجواب الغلط ما إله نقاط، وما في رجعة لسؤال قبلو.</li>
     <li>بالآخر بتعرف لقبك: لسا بأول الحكاية ولا ذاكرة الثورة؟</li>
   </ul>
@@ -118,7 +119,7 @@ body.onboard{overflow:hidden}body.onboard .board{display:grid}body.onboard main{
 </section>
 
 <section id="quiz" class="hide">
-  <div class="bar"><span class="clock" id="clk">٠٠:٠٠</span><div class="track"><div class="fill" id="fill"></div></div><span class="pts" id="pts">٠ نقطة</span></div>
+  <div class="bar"><span class="clock" id="clk">⏱ ٢٠</span><div class="track"><div class="fill" id="fill"></div></div><span class="pts" id="pts">٠ نقطة</span></div>
   <div class="tablet" id="qcard">
     <p class="qn" id="qn"></p>
     <h2 id="qt"></h2>
@@ -179,6 +180,7 @@ const $=id=>document.getElementById(id);
 const AR=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
 const fmt=s=>{s=Math.floor(s);return AR(String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"))};
 const KEY="tahrir-quiz-v1";
+const LIMIT=20;
 const TOPIC="tahrir-8dec-q7m2x9k4v1zr";
 const store={get(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}},set(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}},del(){try{localStorage.removeItem(KEY)}catch(e){}}};
 
@@ -192,7 +194,8 @@ $("nm").addEventListener("input",e=>{$("go").disabled=!e.target.value.trim()});
 $("f").addEventListener("submit",e=>{
   e.preventDefault();name=$("nm").value.trim();if(!name)return;
   i=0;pts=0;ok=0;log=[];t0=performance.now();show("quiz");
-  tick=setInterval(()=>{$("clk").textContent=fmt((performance.now()-t0)/1000)},250);
+  tick=setInterval(()=>{if(locked)return;const left=Math.max(0,LIMIT-(performance.now()-qStart)/1000);
+    const c=$("clk");c.textContent="⏱ "+AR(Math.ceil(left));c.style.color=left<=5?"var(--bad)":"";if(left<=0)expire()},200);
   ask();
 });
 
@@ -208,6 +211,12 @@ function ask(){
   qStart=performance.now();
 }
 
+function expire(){
+  locked=true;const [,ans,fact]=Q[i];log.push(false);
+  for(const o of $("opts").children)if(o.textContent===ans[0])o.classList.add("ok");
+  $("fact").textContent="خلص الوقت · "+fact;
+  setTimeout(()=>{i++;if(i<Q.length)ask();else finish()},2200);
+}
 function pick(b,right){
   if(locked)return;locked=true;
   const secs=(performance.now()-qStart)/1000;
