@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مسابقة ذكرى التحرير</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600;700&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: lively event game, warm and proud, quick to read on a phone
+   IDEA: the independence flag; each question is a card under the three stars
+   PICTURE: flag band with three red stars above the question card
+   COLOUR and TYPE: flag green, white, black, red stars; Reem Kufi titles, Noto Naskh body
+   LAYOUT: one centred column, big tap targets, timer and progress pinned at top */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6f3,#0f1412);--card:light-dark(#ffffff,#18201c);--ink:light-dark(#111614,#eef3ef);
+--soft:light-dark(#4d5a53,#9fb1a6);--acc:light-dark(#007a3d,#3fbf7a);--line:light-dark(#c9d3cc,#2c3a33);--star:#ce1126;
+--ok:light-dark(#007a3d,#5fd394);--bad:light-dark(#ce1126,#ff6b6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Noto Naskh Arabic",serif;overflow-x:clip;min-height:100vh;
+background-image:linear-gradient(to bottom,var(--acc) 0 10px,transparent 10px)}
+main{max-width:620px;margin:0 auto;padding:18px 16px 40px}
+h1,h2,.k{font-family:"Reem Kufi",sans-serif}
+.tablet{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:26px 22px;position:relative;
+box-shadow:0 2px 0 var(--line),0 18px 40px light-dark(rgba(0,40,20,.10),rgba(0,0,0,.5))}
+.tablet::before{content:"";position:absolute;inset:8px;border:1px solid var(--line);border-radius:16px;pointer-events:none;opacity:.6}
+.cune{display:block;width:100%;height:auto;max-height:70px;margin:0 0 16px;border-radius:10px;border:1px solid var(--line)}
+h1{font-size:clamp(34px,9vw,50px);line-height:1.05;margin:4px 0 8px;color:var(--acc);text-align:center;text-wrap:balance}
+.sub{text-align:center;color:var(--soft);margin:0 0 18px}
+.rules{margin:0 0 20px;padding:0;list-style:none;display:grid;gap:8px}
+.rules li{padding-inline-start:26px;position:relative}
+.rules li::before{content:"★";position:absolute;inset-inline-start:2px;top:0;color:var(--star);font-size:15px}
+label{display:block;font-weight:600;margin-bottom:6px}
+input{width:100%;font:inherit;font-size:18px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+input:focus,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{display:block;width:100%;margin-top:16px;min-height:54px;font:700 21px "Reem Kufi",sans-serif;border:0;border-radius:14px;
+background:var(--acc);color:light-dark(#ffffff,#0f1412);cursor:pointer}
+.btn:disabled{opacity:.45;cursor:default}
+.ghost{background:transparent;color:var(--acc);border:2px solid var(--acc);font-size:17px;min-height:46px}
+.bar{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-family:"Reem Kufi",sans-serif}
+.track{flex:1;height:10px;background:var(--card);border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.fill{height:100%;background:var(--acc);width:0;transition:width .4s}
+.clock{font-size:20px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pts{white-space:nowrap;color:var(--acc)}
+.qn{color:var(--soft);font-family:"Reem Kufi",sans-serif;margin:0}
+h2{font-size:clamp(24px,6vw,30px);line-height:1.3;margin:6px 0 18px;text-wrap:balance}
+.opts{display:grid;gap:10px}
+.opt{font:600 18px "Noto Naskh Arabic",serif;text-align:start;min-height:54px;padding:10px 16px;border-radius:12px;border:2px solid var(--line);
+background:var(--bg);color:var(--ink);cursor:pointer;transition:transform .12s}
+.opt:active{transform:scale(.98)}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--bg))}
+.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 18%,var(--bg))}
+.fact{margin:14px 0 0;color:var(--soft);font-size:15px;min-height:1.6em}
+.big{font:700 clamp(56px,16vw,84px)/1 "Reem Kufi",sans-serif;color:var(--acc);text-align:center;margin:8px 0 0}
+.lbl{text-align:center;color:var(--soft);margin:2px 0 14px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.stats div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}
+.stats b{display:block;font:700 clamp(16px,5vw,22px)/1.25 "Reem Kufi",sans-serif;white-space:nowrap}
+#rrank{white-space:normal;font-size:clamp(14px,4vw,19px);overflow-wrap:anywhere}
+.stats div{min-width:0;overflow:hidden}
+.stats span{font-size:13px;color:var(--soft)}
+.name{text-align:center;font:700 26px "Reem Kufi",sans-serif;margin:0}
+.code{text-align:center;font-size:15px;color:var(--soft);margin:6px 0 0}
+.code b{font-family:"Reem Kufi",sans-serif;color:var(--ink);letter-spacing:.06em;direction:ltr;display:inline-block}
+.show{text-align:center;font-weight:700;margin:14px 0 0;padding:10px;border:2px dashed var(--acc);border-radius:12px;color:var(--acc)}
+details{margin-top:16px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.rev{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px;font-size:15px}
+.rev li{padding:8px 12px;border-radius:10px;background:var(--bg);border-inline-start:4px solid var(--ok)}
+.rev li.x{border-color:var(--bad)}
+.hide{display:none}
+.pop{animation:pop .35s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}.fill{transition:none}}
+footer{text-align:center;color:var(--soft);font-size:13px;margin-top:18px}
+
+.board{position:fixed;inset:0;background:#fff;color:#111614;display:none;grid-template-columns:minmax(0,42%) minmax(0,1fr);gap:4vw;align-items:center;padding:7vh 5vw 7vh;font-family:"Reem Kufi",sans-serif}
+.board::before{content:"";position:absolute;inset:0 0 auto 0;height:5vh;background:#007a3d}
+.board::after{content:"";position:absolute;inset:auto 0 0 0;height:5vh;background:#111614}
+body.onboard{overflow:hidden}body.onboard .board{display:grid}body.onboard main{display:none}
+.qrbox{background:#fff;border:6px solid #007a3d;border-radius:28px;padding:2.2vw;display:flex;flex-direction:column;align-items:center;gap:1vh}
+.qrbox canvas{width:100%;height:auto;image-rendering:pixelated}
+.qrbox p{margin:0;font-size:clamp(18px,2.2vw,40px);color:#111614;text-align:center}
+.bstars{color:#ce1126;font-size:clamp(24px,3vw,54px);letter-spacing:.3em;margin:0}
+.btitle{font-size:clamp(40px,6.4vw,120px);line-height:1;color:#007a3d;margin:.5vh 0 .3vh}
+.bsub{font-size:clamp(18px,2.2vw,40px);margin:0 0 3vh;color:#4d5a53}
+.pod{display:grid;gap:1.6vh;margin:0;padding:0;list-style:none}
+.pod li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:1.4vw;padding:1.6vh 1.6vw;border-radius:20px;background:#f4f6f3;border:3px solid #c9d3cc;transition:transform .4s}
+.pod li:first-child{background:#e6f3ec;border-color:#007a3d}
+.pod .rk{font-size:clamp(28px,4vw,76px);width:1.4em;height:1.4em;border-radius:50%;display:grid;place-items:center;background:#111614;color:#fff}
+.pod li:first-child .rk{background:#007a3d}
+.pod .nm{font-size:clamp(26px,3.6vw,68px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pod .sc{font-size:clamp(22px,2.8vw,52px);color:#007a3d;white-space:nowrap}
+.pod .empty{display:block;text-align:center;color:#4d5a53;font-size:clamp(20px,2.6vw,46px)}
+.bfoot{display:flex;justify-content:space-between;align-items:center;margin-top:2.5vh;font-size:clamp(16px,1.8vw,32px);color:#4d5a53}
+.bfoot button{font:inherit;font-size:clamp(13px,1.1vw,18px);background:none;border:1px solid #c9d3cc;border-radius:10px;padding:6px 12px;color:#4d5a53;cursor:pointer;min-height:36px}
+@media(max-width:700px){.board{grid-template-columns:1fr;overflow:auto;position:fixed;align-content:start}}
+</style>
+</head>
+<body>
+<main>
+<svg class="cune" viewBox="0 0 600 60" aria-hidden="true"><rect width="600" height="20" fill="#007a3d"/><rect y="20" width="600" height="20" fill="#fff"/><rect y="40" width="600" height="20" fill="#111"/><g fill="#ce1126"><use href="#st" x="220"/><use href="#st" x="300"/><use href="#st" x="380"/></g><defs><path id="st" d="M0,21.5 l2.35,7.2 h7.6 l-6.15,4.45 2.35,7.2 -6.15,-4.45 -6.15,4.45 2.35,-7.2 -6.15,-4.45 h7.6z"/></defs></svg>
+
+<section id="start" class="tablet pop">
+  <h1 id="ttl">مسابقة ذكرى التحرير</h1>
+  <p class="sub">قديش بتعرف عن الثورة السورية؟</p>
+  <ul class="rules">
+    <li>١٧ سؤال عن الثورة السورية من أول مظاهرة لحد التحرير، وآخر ٥ أصعب.</li>
+    <li>كل جواب صحيح بـ ١٠٠ نقطة والصعب بـ ٢٠٠، وكل ما جاوبت أسرع بتاخد مكافأة لحد ٥٠ نقطة.</li>
+    <li>الجواب الغلط ما إله نقاط، وما في رجعة لسؤال قبلو.</li>
+    <li>بالآخر بتعرف لقبك: لسا بأول الحكاية ولا ذاكرة الثورة؟</li>
+  </ul>
+  <form id="f">
+    <label for="nm">اسمك</label>
+    <input id="nm" maxlength="30" autocomplete="name" placeholder="اكتب اسمك هون" required>
+    <button class="btn" id="go" disabled>يلا نبلش</button>
+  </form>
+</section>
+
+<section id="quiz" class="hide">
+  <div class="bar"><span class="clock" id="clk">٠٠:٠٠</span><div class="track"><div class="fill" id="fill"></div></div><span class="pts" id="pts">٠ نقطة</span></div>
+  <div class="tablet" id="qcard">
+    <p class="qn" id="qn"></p>
+    <h2 id="qt"></h2>
+    <div class="opts" id="opts"></div>
+    <p class="fact" id="fact"></p>
+  </div>
+</section>
+
+<section id="done" class="hide tablet pop">
+  <p class="name" id="rname"></p>
+  <p class="big" id="rpts"></p>
+  <p class="lbl">نقطة</p>
+  <div class="stats">
+    <div><b id="rok"></b><span>صح</span></div>
+    <div><b id="rtime"></b><span>الوقت</span></div>
+    <div><b id="rrank"></b><span>اللقب</span></div>
+  </div>
+  <p class="code">رمز التحقق: <b id="rcode"></b></p>
+  <p class="show">قارن نتيجتك مع أصحابك</p>
+  <details><summary>شوف الأجوبة الصحيحة</summary><ul class="rev" id="rev"></ul></details>
+</section>
+
+<footer>بمناسبة ذكرى التحرير · ٨ كانون الأول</footer>
+</main>
+<section class="board" id="board" aria-live="polite">
+  <div class="qrbox"><canvas id="qrc" width="41" height="41" aria-label="باركود المسابقة"></canvas><p>امسح الباركود وشارك</p></div>
+  <div>
+    <p class="bstars">★★★</p>
+    <h1 class="btitle">المتصدرين</h1>
+    <p class="bsub">مسابقة ذكرى التحرير</p>
+    <ol class="pod" id="pod"><li class="empty" style="display:block;border:0;background:none">لسا ما حدا خلّص… مين رح يكون الأول؟</li></ol>
+    <div class="bfoot"><span id="cnt">٠ مشارك</span><button id="rst" type="button">تصفير اللوحة</button></div>
+  </div>
+</section>
+
+<script>
+{
+const Q=[
+["بأي سنة انطلقت الثورة السورية؟","٢٠١١|٢٠١٠|٢٠١٢|٢٠١٣".split("|"),"بمظاهرة بسوق الحميدية بدمشق يوم ١٥ آذار ٢٠١١، وبعدها درعا يوم ١٨ آذار."],
+["أول مظاهرة يوم ١٥ آذار ٢٠١١ طلعت من…",["سوق الحميدية بدمشق","ساحة العاصي بحماة","الجامع العمري بدرعا","ساحة الساعة بحمص"],"مظاهرة صغيرة بسوق الحميدية كانت أول صرخة حرية."],
+["أي مدينة اسمها «مهد الثورة»؟",["درعا","حمص","إدلب","دير الزور"],"الشرارة كانت اعتقال أطفال كتبوا عبارات ضد النظام على جدار مدرستهم."],
+["مين لقبه «حارس الثورة» و«بلبل الثورة»؟",["عبد الباسط الساروت","أبو الجود","عبد الوهاب الملا","أبو مالك الحموي"],"ابن حي البياضة بحمص، وكان قبل الثورة حارس مرمى نادي الكرامة ومنتخب سوريا للشباب."],
+["أول اعتصام شعبي حاشد بالثورة كان بأي ساحة؟",["ساحة الساعة الجديدة بحمص","ساحة الأمويين بدمشق","ساحة سعد الله الجابري بحلب","ساحة العاصي بحماة"],"يوم ١٨ نيسان ٢٠١١ بعد تشييع شهداء المدينة."],
+["شو اسم المعركة اللي انتهت بسقوط النظام؟",["ردع العدوان","فجر الحرية","فتح دمشق","عاصفة الشمال"],"انطلقت فجر ٢٧ تشرين الثاني ٢٠٢٤ من ريف حلب الغربي."],
+["أول مدينة كبيرة تحررت بالمعركة؟",["حلب","حماة","حمص","درعا"],"قلعة حلب صارت بإيد الثوار فجر ٣٠ تشرين الثاني ٢٠٢٤."],
+["حماة تحررت بأي يوم؟",["٥ كانون الأول ٢٠٢٤","١ كانون الأول ٢٠٢٤","٨ كانون الأول ٢٠٢٤","٢٩ تشرين الثاني ٢٠٢٤"],"باليوم التاسع من المعركة، واحتفل أهلها بساحة العاصي."],
+["كم يوم احتاجت المعركة من أول طلقة لسقوط النظام؟",["١٢ يوم","٣ أيام","شهر","٤٠ يوم"],"من ٢٧ تشرين الثاني لـ ٨ كانون الأول ٢٠٢٤."],
+["بأي يوم سقط نظام الأسد؟",["٨ كانون الأول ٢٠٢٤","١٥ آذار ٢٠٢٤","١ كانون الثاني ٢٠٢٥","٢٧ تشرين الثاني ٢٠٢٤"],"فجر الأحد ٨ كانون الأول، وصار هاليوم عيد التحرير."],
+["قديش حكمت عيلة الأسد سوريا؟",["أكتر من ٥٠ سنة","٣٠ سنة","٢٠ سنة","٤٠ سنة"],"من حافظ لبشار، أكتر من خمسين سنة."],
+["شو الطائر اللي بالشعار الجديد لسوريا؟",["العقاب الذهبي","النسر الأبيض","الصقر الشامي","الحمامة"],"انطلقت الهوية الجديدة ٣ تموز ٢٠٢٥، وفوق العقاب ٣ نجوم بترمز لتحرر الشعب."],
+["من أي بلدتين انطلقت أول طلقة بمعركة «ردع العدوان»؟",["عنجارة وقبتان الجبل","سراقب ومعرة النعمان","الأتارب ودارة عزة","خان شيخون والتمانعة"],"من ريف حلب الغربي فجر ٢٧ تشرين الثاني ٢٠٢٤.",1],
+["العقاب الذهبي بالشعار الجديد فيه كم ريشة بترمز للمحافظات وعمر الثورة؟",["١٤","١٢","٧","٢١"],"وذيله فيه ٥ ريشات بترمز للمناطق الخمس.",1],
+["مين الفنان اللي صمم شعار العقاب الأصلي سنة ١٩٤٥؟",["خالد العسلي","فاتح المدرس","لؤي كيالي","نذير نبعة"],"والشعار الجديد امتداد لتصميمه.",1],
+["شو كان شعار احتفالات الذكرى الأولى للتحرير؟",["لنكمّل الحكاية","سوريا حرة","بدنا نعمّرها","يد وحدة"],"والاحتفالات امتدت من ٥ لـ ٨ كانون الأول ٢٠٢٥.",1],
+["بأي سنة استشهد عبد الباسط الساروت؟",["٢٠١٩","٢٠١٤","٢٠١٧","٢٠١٢"],"استشهد بحزيران ٢٠١٩ بعد إصابته على جبهات ريف حماة الشمالي.",1]
+];
+const $=id=>document.getElementById(id);
+const AR=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
+const fmt=s=>{s=Math.floor(s);return AR(String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"))};
+const KEY="tahrir-quiz-v1";
+const TOPIC="tahrir-8dec-q7m2x9k4v1zr";
+const store={get(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}},set(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}},del(){try{localStorage.removeItem(KEY)}catch(e){}}};
+
+
+let name="",i=0,pts=0,ok=0,t0=0,qStart=0,tick=null,locked=false,log=[];
+
+function shuffle(a){a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
+function show(id){for(const s of ["start","quiz","done"])$(s).classList.toggle("hide",s!==id)}
+
+$("nm").addEventListener("input",e=>{$("go").disabled=!e.target.value.trim()});
+$("f").addEventListener("submit",e=>{
+  e.preventDefault();name=$("nm").value.trim();if(!name)return;
+  i=0;pts=0;ok=0;log=[];t0=performance.now();show("quiz");
+  tick=setInterval(()=>{$("clk").textContent=fmt((performance.now()-t0)/1000)},250);
+  ask();
+});
+
+function ask(){
+  locked=false;const [q,ans,fact,hd]=Q[i];
+  $("qn").textContent="السؤال "+AR(i+1)+" من "+AR(Q.length)+(hd?" · سؤال صعب ★ نقاط مضاعفة":"");
+  $("qt").textContent=q;$("fact").textContent="";
+  $("fill").style.width=(i/Q.length*100)+"%";
+  const box=$("opts");box.innerHTML="";
+  for(const o of shuffle(ans)){const b=document.createElement("button");b.className="opt";b.type="button";b.textContent=o;
+    b.addEventListener("click",()=>pick(b,o===ans[0]));box.appendChild(b)}
+  const c=$("qcard");c.classList.remove("pop");void c.offsetWidth;c.classList.add("pop");
+  qStart=performance.now();
+}
+
+function pick(b,right){
+  if(locked)return;locked=true;
+  const secs=(performance.now()-qStart)/1000;
+  const [,ans,fact,hd]=Q[i];
+  let gain=0;
+  if(right){ok++;gain=(hd?200:100)+Math.max(0,Math.round(50-secs*4));b.classList.add("ok")}
+  else{b.classList.add("bad");for(const o of $("opts").children)if(o.textContent===ans[0])o.classList.add("ok")}
+  pts+=gain;log.push(right);
+  $("pts").textContent=AR(pts)+" نقطة";
+  $("fact").textContent=(right?"صح! +"+AR(gain)+" · ":"غلط · ")+fact;
+  setTimeout(()=>{i++;if(i<Q.length)ask();else finish()},right?1300:2200);
+}
+
+function code(n,p,t){let s=0;const str=n+"|"+p+"|"+t;for(const ch of str)s=(s*31+ch.codePointAt(0))%1679616;return s.toString(36).toUpperCase().padStart(4,"0")}
+function title(o){o=Math.round(o*12/Q.length);return o===12?"ذاكرة الثورة":o>=10?"شاهد عالحكاية":o>=7?"ابن الساحات":o>=4?"عالطريق":"لسا بأول الحكاية"}
+
+function finish(){
+  clearInterval(tick);$("fill").style.width="100%";
+  const t=Math.round((performance.now()-t0)/1000);
+  const r={name,pts,ok,t,log,c:code(name,pts,t)};store.set(r);render(r);
+  try{fetch("https://ntfy.sh/"+TOPIC,{method:"POST",body:JSON.stringify({n:name.slice(0,30),p:pts,o:ok,t,c:r.c})}).catch(()=>{})}catch(e){}
+}
+function render(r){
+  show("done");
+  $("rname").textContent=r.name;$("rpts").textContent=AR(r.pts);
+  $("rok").textContent=AR(r.ok)+"/"+AR(Q.length);$("rtime").textContent=fmt(r.t);$("rrank").textContent=title(r.ok);
+  $("rcode").textContent=r.c;
+  $("rev").innerHTML="";
+  Q.forEach((q,k)=>{const li=document.createElement("li");if(!r.log[k])li.className="x";li.textContent=q[0]+" ← "+q[1][0];$("rev").appendChild(li)});
+}
+
+// one try per phone; organizer reset: tap the result name 5 times
+const saved=store.get();if(saved&&saved.name)render(saved);
+let taps=0,tt=null;
+$("rname").addEventListener("click",()=>{taps++;clearTimeout(tt);tt=setTimeout(()=>taps=0,1500);
+  if(taps>=5){store.del();taps=0;$("nm").value="";$("go").disabled=true;$("clk").textContent="٠٠:٠٠";$("pts").textContent="٠ نقطة";show("start")}});
+
+// ---------- live board (#board) ----------
+function qrMatrix(text){
+  const EXP=new Array(512),LOG=new Array(256);let x=1;
+  for(let k=0;k<255;k++){EXP[k]=x;LOG[x]=k;x<<=1;if(x&256)x^=0x11d}for(let k=255;k<512;k++)EXP[k]=EXP[k-255];
+  const mul=(a,b)=>a&&b?EXP[LOG[a]+LOG[b]]:0;
+  const ec=(data,n)=>{let g=[1];for(let k=0;k<n;k++){const ng=new Array(g.length+1).fill(0);g.forEach((c,j)=>{ng[j]^=c;ng[j+1]^=mul(c,EXP[k])});g=ng}
+    const m=data.concat(new Array(n).fill(0));for(let k=0;k<data.length;k++){const c=m[k];if(c)for(let j=1;j<g.length;j++)m[k+j]^=mul(g[j],c)}return m.slice(data.length)};
+  const S=33,b=new TextEncoder().encode(text);if(b.length>62)return null;
+  let bits="0100"+b.length.toString(2).padStart(8,"0");for(const c of b)bits+=c.toString(2).padStart(8,"0");
+  bits+="0".repeat(Math.min(4,512-bits.length));bits+="0".repeat((8-bits.length%8)%8);
+  const cw=[];for(let k=0;k<bits.length;k+=8)cw.push(parseInt(bits.slice(k,k+8),2));
+  for(let k=0;cw.length<64;k++)cw.push(k%2?0x11:0xEC);
+  const bl=[cw.slice(0,32),cw.slice(32)],es=bl.map(d=>ec(d,18)),out=[];
+  for(let k=0;k<32;k++)bl.forEach(d=>out.push(d[k]));for(let k=0;k<18;k++)es.forEach(e=>out.push(e[k]));
+  const M=[...Array(S)].map(()=>Array(S).fill(0)),F=[...Array(S)].map(()=>Array(S).fill(false));
+  const fin=(r,c)=>{for(let i=-1;i<8;i++)for(let j=-1;j<8;j++){const R=r+i,C=c+j;if(R<0||C<0||R>=S||C>=S)continue;
+    M[R][C]=(i>=0&&i<=6&&j>=0&&j<=6&&(i==0||i==6||j==0||j==6||(i>=2&&i<=4&&j>=2&&j<=4)))?1:0;F[R][C]=true}};
+  fin(0,0);fin(0,S-7);fin(S-7,0);
+  for(let k=8;k<S-8;k++){M[6][k]=M[k][6]=k%2?0:1;F[6][k]=F[k][6]=true}
+  for(let i=-2;i<3;i++)for(let j=-2;j<3;j++){M[26+i][26+j]=Math.max(Math.abs(i),Math.abs(j))!=1?1:0;F[26+i][26+j]=true}
+  for(let k=0;k<9;k++){F[8][k]=F[k][8]=true}for(let k=0;k<8;k++){F[8][S-1-k]=F[S-1-k][8]=true}
+  M[25][8]=1;F[25][8]=true;
+  let all="";for(const c of out)all+=c.toString(2).padStart(8,"0");all+="0000000";
+  let k=0,up=true;for(let c=S-1;c>0;c-=2){if(c==6)c--;for(let n=0;n<S;n++){const r=up?S-1-n:n;for(const cc of [c,c-1]){if(F[r][cc])continue;
+    let v=k<all.length?+all[k]:0;k++;if((r+cc)%2==0)v^=1;M[r][cc]=v}}up=!up}
+  let d=0;let rem=d<<10;for(let i=14;i>=10;i--)if(rem&(1<<i))rem^=0b10100110111<<(i-10);
+  const fmt=((d<<10)|rem)^0b101010000010010,fb=[...Array(15)].map((_,i)=>(fmt>>i)&1);
+  const p1=[[0,8],[1,8],[2,8],[3,8],[4,8],[5,8],[7,8],[8,8],[8,7],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0]];
+  const p2=[...Array(8)].map((_,i)=>[8,S-1-i]).concat([...Array(7)].map((_,i)=>[S-7+i,8]));
+  p1.forEach(([r,c],i)=>M[r][c]=fb[i]);p2.forEach(([r,c],i)=>M[r][c]=fb[i]);M[25][8]=1;
+  return M;
+}
+function drawQR(){
+  const url=location.origin+location.pathname,M=qrMatrix(url),cv=$("qrc");if(!M){cv.replaceWith(Object.assign(document.createElement("p"),{textContent:url}));return}
+  const q=4,n=33+2*q;cv.width=n;cv.height=n;const g=cv.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,n,n);g.fillStyle="#000";
+  M.forEach((row,r)=>row.forEach((v,c)=>{if(v)g.fillRect(c+q,r+q,1,1)}));
+}
+const SKEY="tahrir-board-since";
+const since=()=>{try{return localStorage.getItem(SKEY)||"12h"}catch(e){return "12h"}};
+async function poll(){
+  try{
+    const res=await fetch("https://ntfy.sh/"+TOPIC+"/json?poll=1&since="+encodeURIComponent(since()));
+    const txt=await res.text(),seen=new Map();
+    for(const line of txt.split("\n")){if(!line.trim())continue;let ev;try{ev=JSON.parse(line)}catch(e){continue}
+      if(ev.event!=="message")continue;let m;try{m=JSON.parse(ev.message)}catch(e){continue}
+      if(typeof m.n!=="string"||typeof m.p!=="number"||typeof m.t!=="number")continue;
+      if(m.p<0||m.p>3000)continue;const key=m.n+"|"+m.c;if(!seen.has(key))seen.set(key,{n:m.n.slice(0,30),p:m.p,t:m.t})}
+    const list=[...seen.values()].sort((a,b)=>b.p-a.p||a.t-b.t);
+    $("cnt").textContent=AR(list.length)+" مشارك";
+    const pod=$("pod");pod.innerHTML="";
+    if(!list.length){const li=document.createElement("li");li.className="empty";li.style.cssText="display:block;border:0;background:none";li.textContent="لسا ما حدا خلّص… مين رح يكون الأول؟";pod.appendChild(li)}
+    list.slice(0,3).forEach((e,i)=>{const li=document.createElement("li");
+      const a=document.createElement("span");a.className="rk";a.textContent=AR(i+1);
+      const b=document.createElement("span");b.className="nm";b.textContent=e.n;
+      const c=document.createElement("span");c.className="sc";c.textContent=AR(e.p)+" نقطة";
+      li.append(a,b,c);pod.appendChild(li)});
+  }catch(e){}
+}
+let ptimer=null;
+function route(){
+  const on=location.hash==="#board";document.body.classList.toggle("onboard",on);
+  clearInterval(ptimer);if(on){drawQR();poll();ptimer=setInterval(poll,4000)}
+}
+$("rst").addEventListener("click",()=>{try{localStorage.setItem(SKEY,String(Math.floor(Date.now()/1000)))}catch(e){}poll()});
+addEventListener("hashchange",route);route();
+}
+</script>
+</body>
+</html>
