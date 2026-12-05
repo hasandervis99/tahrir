@@ -95,6 +95,7 @@ body.onboard{overflow:hidden}body.onboard .board{display:grid}body.onboard main{
 .bfoot{display:flex;justify-content:space-between;align-items:center;margin-top:2.5vh;font-size:clamp(16px,1.8vw,32px);color:#4d5a53}
 .bfoot button{font:inherit;font-size:clamp(13px,1.1vw,18px);background:none;border:1px solid #c9d3cc;border-radius:10px;padding:6px 12px;color:#4d5a53;cursor:pointer;min-height:36px}
 @media(max-width:700px){.board{grid-template-columns:1fr;overflow:auto;position:fixed;align-content:start}.board::before,.board::after{display:none}.qrbox{max-width:320px;margin:0 auto;width:100%}}
+#quiz,#quiz *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 </style>
 </head>
 <body>
@@ -107,9 +108,9 @@ body.onboard{overflow:hidden}body.onboard .board{display:grid}body.onboard main{
   <ul class="rules">
     <li>١٧ سؤال عن الثورة السورية من أول مظاهرة لحد التحرير، وآخر ٥ أصعب.</li>
     <li>كل جواب صحيح بـ ١٠٠ نقطة والصعب بـ ٢٠٠، وكل ما جاوبت أسرع بتاخد مكافأة لحد ٥٠ نقطة.</li>
-    <li>عندك ٢٠ ثانية لكل سؤال، وإذا خلص الوقت بينحسب غلط.</li>
+    <li>عندك ١٥ ثانية لكل سؤال، وإذا خلص الوقت بينحسب غلط.</li>
     <li>الجواب الغلط ما إله نقاط، وما في رجعة لسؤال قبلو.</li>
-    <li>بالآخر بتعرف لقبك: لسا بأول الحكاية ولا ذاكرة الثورة؟</li>
+    <li>بالآخر بتعرف لقبك: فلفول؟ مكوع؟ ولا ذاكرة الثورة؟</li>
   </ul>
   <form id="f">
     <label for="nm">اسمك</label>
@@ -119,7 +120,7 @@ body.onboard{overflow:hidden}body.onboard .board{display:grid}body.onboard main{
 </section>
 
 <section id="quiz" class="hide">
-  <div class="bar"><span class="clock" id="clk">⏱ ٢٠</span><div class="track"><div class="fill" id="fill"></div></div><span class="pts" id="pts">٠ نقطة</span></div>
+  <div class="bar"><span class="clock" id="clk">⏱ ١٥</span><div class="track"><div class="fill" id="fill"></div></div><span class="pts" id="pts">٠ نقطة</span></div>
   <div class="tablet" id="qcard">
     <p class="qn" id="qn"></p>
     <h2 id="qt"></h2>
@@ -180,7 +181,7 @@ const $=id=>document.getElementById(id);
 const AR=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
 const fmt=s=>{s=Math.floor(s);return AR(String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"))};
 const KEY="tahrir-quiz-v1";
-const LIMIT=20;
+const LIMIT=15;
 const TOPIC="tahrir-8dec-q7m2x9k4v1zr";
 const store={get(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}},set(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}},del(){try{localStorage.removeItem(KEY)}catch(e){}}};
 
@@ -190,6 +191,7 @@ let name="",i=0,pts=0,ok=0,t0=0,qStart=0,tick=null,locked=false,log=[];
 function shuffle(a){a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
 function show(id){for(const s of ["start","quiz","done"])$(s).classList.toggle("hide",s!==id)}
 
+["copy","cut","contextmenu","selectstart"].forEach(ev=>$("quiz").addEventListener(ev,e=>e.preventDefault()));
 $("nm").addEventListener("input",e=>{$("go").disabled=!e.target.value.trim()});
 $("f").addEventListener("submit",e=>{
   e.preventDefault();name=$("nm").value.trim();if(!name)return;
@@ -233,7 +235,7 @@ function pick(b,right){
 }
 
 function code(n,p,t){let s=0;const str=n+"|"+p+"|"+t;for(const ch of str)s=(s*31+ch.codePointAt(0))%1679616;return s.toString(36).toUpperCase().padStart(4,"0")}
-function title(o){o=Math.round(o*12/Q.length);return o===12?"ذاكرة الثورة":o>=10?"شاهد عالحكاية":o>=7?"ابن الساحات":o>=4?"عالطريق":"لسا بأول الحكاية"}
+function title(o){return o>=Q.length?"ذاكرة الثورة":o>=13?"شاهد عالحكاية":o>=9?"ثائر":o>=5?"ابن الساحات":o>=3?"مكوع":o>=1?"فلفول":"ما بعرف شو بدي قلك"}
 
 function finish(){
   clearInterval(tick);$("fill").style.width="100%";
